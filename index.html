@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#7046ad">
+  <meta name="description" content="WorldDraft evaluates video models as generative renderers: 48 executable worlds, 432 paired drafts, and 12 video models.">
+  <meta property="og:title" content="WorldDraft: If Code Builds the World, Can Video Models Just Render It?">
+  <meta property="og:description" content="Preserve the world. Realize the appearance. Explore 12 video models across a controlled 3×3 benchmark.">
+  <meta property="og:image" content="https://haroldchen19.github.io/WorldDraft-site/personal2.jpg">
+  <meta property="og:image:alt" content="Harold H. Chen's pixel-art avatar">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:image" content="https://haroldchen19.github.io/WorldDraft-site/personal2.jpg">
+  <title>WorldDraft — If Code Builds the World, Can Video Models Just Render It?</title>
+  <link rel="icon" href="personal2.jpg" type="image/jpeg">
+  <link rel="apple-touch-icon" href="personal2.jpg">
+  <link rel="stylesheet" href="styles.css">
+  <script src="data.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#exhibition">Skip to video results</a>
+  <header class="site-header">
+    <a class="wordmark logo-window" href="#top" aria-label="WorldDraft home"><img src="logo.png" width="2172" height="724" alt="WorldDraft"></a>
+    <nav aria-label="Main navigation"><a href="#benchmark">Benchmark</a><a href="#exhibition">Videos</a><a href="#leaderboard">Leaderboard</a><a href="#citation">Citation</a></nav>
+  </header>
+  <main id="top">
+    <section class="hero wrap" aria-labelledby="hero-title">
+      <p class="eyebrow">A benchmark for draft-to-video generative rendering</p>
+      <h1 id="hero-title"><span class="hero-wordmark logo-window"><img src="logo.png" width="2172" height="724" alt="WorldDraft" fetchpriority="high"></span><span class="hero-question">If Code Builds the World,<br>Can Video Models Just Render It?</span></h1>
+      <p class="hero-summary">Preserve the world. Realize the appearance.</p>
+      <div class="hero-links">
+        <!-- Replace # with the arXiv URL when available. -->
+        <a id="paper-link" class="button primary" href="#">Paper <span aria-hidden="true">↗</span></a>
+        <a class="button" href="https://github.com/KevinHuge/WorldDraft" target="_blank" rel="noopener">Code <span aria-hidden="true">↗</span></a>
+        <a class="button" href="https://huggingface.co/datasets/Harold328/WorldDraft" target="_blank" rel="noopener">Dataset <span aria-hidden="true">↗</span></a>
+        <a class="button" href="#exhibition">Explore results <span aria-hidden="true">↓</span></a>
+      </div>
+      <figure class="hero-figure"><a href="assets/figures/performance.webp" target="_blank" rel="noopener" aria-label="Open performance overview at full resolution"><img src="assets/figures/performance.webp" width="2600" height="998" alt="Paper Figure 1: performance of 12 video models across Rendering Performance, Granularity Gains, and Conflict Robustness." fetchpriority="high"></a><figcaption>12 models. Three complementary views of generative rendering.</figcaption></figure>
+    </section>
+
+    <section id="benchmark" class="section wrap" aria-labelledby="benchmark-title">
+      <div class="section-heading"><div><p class="eyebrow">The benchmark</p><h2 id="benchmark-title">One world, nine drafts.</h2></div><p>We vary draft detail and source appearance while keeping the underlying world and target prompt fixed.</p></div>
+      <div class="stats"><span><strong>48</strong> executable worlds</span><span><strong>6</strong> challenge categories</span><span><strong>3 × 3</strong> controlled conditions</span><span><strong>432</strong> paired test cases</span></div>
+      <figure class="paper-figure"><a href="assets/figures/worlds.webp" target="_blank" rel="noopener" aria-label="Open benchmark overview at full resolution"><img src="assets/figures/worlds.webp" width="2600" height="1131" loading="lazy" alt="Six world challenges and the 3 by 3 factorial design crossing draft granularity with appearance alignment."></a><figcaption>Abstract → Simulation → Previs &nbsp; · &nbsp; Neutral / Aligned / Conflicting</figcaption></figure>
+      <details class="workflow"><summary>From executable worlds to rendering evaluation <span aria-hidden="true">+</span></summary><figure class="paper-figure"><a href="assets/figures/workflow.webp" target="_blank" rel="noopener"><img src="assets/figures/workflow.webp" width="2600" height="850" loading="lazy" alt="Benchmark workflow: executable worlds, controlled draft design, and rendering evaluation of world preservation, rendering fidelity, and appearance persistence."></a><figcaption>Benchmark workflow · Figure 3, top panel</figcaption></figure></details>
+    </section>
+
+    <section id="exhibition" class="exhibition section" aria-labelledby="exhibition-title">
+      <div class="wrap">
+        <div class="section-heading"><div><p class="eyebrow">Exhibition board</p><h2 id="exhibition-title">Watch the world change.</h2></div><p>Six cases from the paper. All 12 models, across every condition in the 3 × 3 grid.</p></div>
+        <div id="case-tabs" class="case-tabs" role="group" aria-label="Choose a world"></div>
+        <div class="case-topline"><div><p id="case-category" class="eyebrow"></p><h3 id="case-title"></h3></div><div class="segmented" role="group" aria-label="Comparison view"><button id="view-models" type="button" aria-pressed="true">All 12 models</button><button id="view-grid" type="button" aria-pressed="false">Full 3 × 3</button></div></div>
+        <div class="case-context">
+          <div id="draft-preview"></div>
+          <div class="case-info">
+            <div id="condition-controls" class="condition-controls">
+              <fieldset><legend>Draft granularity</legend><div class="choice-row" id="polish-controls"><button type="button" data-p="P0">P<sub>0</sub> <span>Abstract</span></button><button type="button" data-p="P1" aria-pressed="true">P<sub>1</sub> <span>Simulation</span></button><button type="button" data-p="P2">P<sub>2</sub> <span>Previs</span></button></div></fieldset>
+              <fieldset><legend>Appearance alignment</legend><div class="choice-row" id="alignment-controls"><button type="button" data-a="AN" aria-pressed="true">A<sub>N</sub> <span>Neutral</span></button><button type="button" data-a="AA">A<sub>A</sub> <span>Aligned</span></button><button type="button" data-a="AC">A<sub>C</sub> <span>Conflicting</span></button></div></fieldset>
+            </div>
+            <div id="model-control" hidden><label for="model-select">Compare this model with the draft</label><select id="model-select"></select></div>
+            <details id="target-prompt" class="target-prompt"><summary>Target prompt <span aria-hidden="true">+</span></summary><p id="prompt-text"></p></details>
+          </div>
+        </div>
+        <div class="playback-bar"><div class="playback-buttons"><button id="play-all" class="button primary" type="button">▷ Play all</button><button id="restart" class="button" type="button" aria-label="Restart all videos">↺ Restart</button></div><input id="timeline" type="range" min="0" max="5" step="0.01" value="0" aria-label="Seek all videos in seconds"><output id="time-label" for="timeline">0.0 / 5.0 s</output><span id="view-label" class="view-label"></span></div>
+        <p id="gallery-status" class="sr-only" role="status" aria-live="polite"></p>
+        <div id="video-gallery" class="video-gallery"></div>
+        <p class="gallery-note">Shared playback · First 5 seconds · Full frames · Sound off <span>Double-click a video to enlarge</span></p>
+      </div>
+    </section>
+
+    <section id="leaderboard" class="section wrap" aria-labelledby="leaderboard-title">
+      <div class="section-heading"><div><p class="eyebrow">Table 1</p><h2 id="leaderboard-title">The leaderboard.</h2></div><p>Rendering Performance, Granularity Gains, and Conflict Robustness contribute 50%, 25%, and 25% to Overall.</p></div>
+      <div class="table-toolbar"><div id="metric-tabs" class="metric-tabs" role="group" aria-label="Leaderboard metrics"><button type="button" data-metrics="rendering" aria-pressed="true">Rendering</button><button type="button" data-metrics="granularity">Granularity gains</button><button type="button" data-metrics="conflict">Conflict robustness</button><button type="button" data-metrics="all">Full table</button></div><a class="text-link" href="assets/table1.csv" download>Download CSV ↓</a></div>
+      <p id="table-scope" class="table-scope"></p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Sortable benchmark results"><table id="results-table"><caption class="sr-only">WorldDraft results for twelve models. Activate a column heading to sort.</caption><thead></thead><tbody></tbody></table></div>
+      <p class="table-note"><span class="best-key">Best</span><span class="second-key">Second best</span><span>↑ Higher is better &nbsp; ↓ Lower is better</span></p>
+    </section>
+
+    <section id="citation" class="citation wrap" aria-labelledby="citation-title"><div class="citation-heading"><h2 id="citation-title">Citation</h2><button id="copy-citation" class="button" type="button">Copy BibTeX</button></div><pre tabindex="0"><code id="bibtex">@misc{hou2026worlddraft,
+  title={WorldDraft: If Code Builds the World, Can Video Models Just Render It?},
+  author={Hou, Zhiyu and Shu, Wen-Jie and Chen, Harold H. and Ruan, Weilin and Liao, Chenfei and Zhang, Liuzhou and Lan, Disen and Xu, Xiaogang and Chen, Qi and Lim, Ser-Nam},
+  year={2026},
+  howpublished={arXiv preprint},
+  url={https://haroldchen19.github.io/WorldDraft-site/}
+}</code></pre><p id="copy-status" class="sr-only" role="status"></p></section>
+  </main>
+  <footer class="wrap"><a class="wordmark logo-window" href="#top" aria-label="WorldDraft home"><img src="logo.png" width="2172" height="724" alt="WorldDraft"></a><p>Executable worlds. Generative renderers.</p><span class="copyright">© Harold H. Chen</span></footer>
+  <noscript><p class="no-script">Enable JavaScript to switch cases and browse all model results, or <a href="assets/table1.csv">download the full results table</a>.</p></noscript>
+</body>
+</html>
