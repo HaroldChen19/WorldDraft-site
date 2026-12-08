@@ -208,25 +208,37 @@
     rendering:'Full 3 × 3 grid · World preservation, target realization, visual quality, and appearance persistence.',
     granularity:'P<sub>0</sub> → P<sub>2</sub> under A<sub>N</sub> · Signed changes in preservation, realization, and persistence (percentage points).',
     conflict:'P<sub>1</sub>, A<sub>C</sub> · Adherence and retention under conflict; Penalty compares aligned and conflicting conditions.',
-    all:'Full Table 1 · Rendering: full grid. Gains: P<sub>0</sub> → P<sub>2</sub> under A<sub>N</sub>. Conflict: fixed P<sub>1</sub>.'
+    all:'Rendering covers the full grid. Gains compare P<sub>0</sub> and P<sub>2</sub> under A<sub>N</sub>. Conflict is measured at P<sub>1</sub>.'
   };
   const descending = key => !['penalty','leakage','name'].includes(key);
   const metricLabel = key => key[0].toUpperCase() + key.slice(1);
   function renderTable() {
     const columns = ['name', ...(state.metrics === 'all' ? Object.values(groups).flat() : groups[state.metrics]), 'overall'];
     const sorted = [...data.leaderboard].sort((a,b) => {
-      const cmp = typeof a[state.sort] === 'number' ? a[state.sort] - b[state.sort] : a[state.sort].localeCompare(b[state.sort]);
+      const left = a[state.sort], right = b[state.sort];
+      if (left == null || right == null) {
+        if (left == null && right == null) return b.overall - a.overall;
+        return left == null ? 1 : -1;
+      }
+      const cmp = state.sort === 'name' ? left.localeCompare(right) : left - right;
       return (state.ascending ? cmp : -cmp) || b.overall - a.overall;
     });
     const rank = [...data.leaderboard].sort((a,b) => b.overall-a.overall).map(m => m.id);
     const best = {};
     columns.filter(k => k !== 'name').forEach(k => {
-      best[k] = [...new Set(data.leaderboard.map(m => m[k]))].sort((a,b) => descending(k) ? b-a : a-b).slice(0,2);
+      const scores = data.leaderboard.map(m => m[k]).filter(Number.isFinite);
+      best[k] = [...new Set(scores)].sort((a,b) => descending(k) ? b-a : a-b).slice(0,2);
     });
     $('#results-table thead').innerHTML = '<tr>' + columns.map(k => `<th scope="col" aria-sort="${state.sort === k ? (state.ascending ? 'ascending' : 'descending') : 'none'}"><button type="button" data-sort="${k}">${k === 'name' ? 'Model' : metricLabel(k) + ' ' + (descending(k) ? '↑' : '↓')}${state.sort === k ? `<span class="sort-mark">${state.ascending ? '▲' : '▼'}</span>` : ''}</button></th>`).join('') + '</tr>';
     $('#results-table tbody').innerHTML = sorted.map(m => '<tr>' + columns.map(k => {
-      if (k === 'name') return `<td><span class="rank">${rank.indexOf(m.id)+1}</span>${esc(m.name)}<span class="model-size">${m.size === '-' ? m.type : esc(m.size) + ' · ' + m.type}</span></td>`;
-      const value = m[k], cls = [k === 'overall' ? 'overall' : '', value === best[k][0] ? 'best' : value === best[k][1] ? 'second' : ''].filter(Boolean).join(' ');
+      if (k === 'name') {
+        const source = m.author_reported_source ? ` · <a href="${esc(m.author_reported_source)}">Author-reported</a>` : '';
+        const details = m.size === '-' ? esc(m.type) : `${esc(m.size)} · ${esc(m.type)}`;
+        return `<td><span class="rank">${rank.indexOf(m.id)+1}</span>${esc(m.name)}<span class="model-size">${details}${source}</span></td>`;
+      }
+      const value = m[k];
+      if (!Number.isFinite(value)) return '<td title="Not reported">—</td>';
+      const cls = [k === 'overall' ? 'overall' : '', value === best[k][0] ? 'best' : value === best[k][1] ? 'second' : ''].filter(Boolean).join(' ');
       const formatted = (groups.granularity.includes(k) && value > 0 ? '+' : '') + value.toFixed(2);
       return `<td class="${cls}">${formatted}</td>`;
     }).join('') + '</tr>').join('');
@@ -261,6 +273,7 @@
       $('#copy-citation').textContent='Selected — copy';
     }
   });
+  $('#leaderboard-count').textContent = `${data.leaderboard.length} model entries`;
   renderGallery();
   renderTable();
 })();

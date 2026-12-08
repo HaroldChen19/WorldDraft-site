@@ -94,7 +94,7 @@ window.WORLD_DRAFT = {
   "models": [
     {
       "id": "lynnreal",
-      "name": "LynnReal-Omni"
+      "name": "LynnReal-Omni 1.0"
     },
     {
       "id": "seedance",
@@ -143,8 +143,21 @@ window.WORLD_DRAFT = {
   ],
   "leaderboard": [
     {
+      "id": "lynnreal2",
+      "name": "LynnReal-Omni 2.0 (Omni-Base)",
+      "size": "32B",
+      "type": "Open-weight",
+      "preservation": 52.75,
+      "realization": 82.64,
+      "quality": 61.9,
+      "persistence": 78.44,
+      "leakage": 18.77,
+      "overall": 66.81,
+      "author_reported_source": "https://arxiv.org/html/2612.11071v1#S6.T4"
+    },
+    {
       "id": "lynnreal",
-      "name": "LynnReal-Omni",
+      "name": "LynnReal-Omni 1.0",
       "size": "32B",
       "type": "Open-weight",
       "preservation": 60.52,

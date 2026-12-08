@@ -21,7 +21,7 @@ FFMPEG = ROOT / 'tmp/appendix_a2/pydeps/imageio_ffmpeg/binaries/ffmpeg-macos-aar
 CASES = ['A01', 'B05', 'C05', 'D06', 'E03', 'F03']
 CELLS = [f'P{p}_A{a}' for p in range(3) for a in 'NAC']
 MODELS = [
-    ('lynnreal', 'LynnReal-Omni', OLD / 'LynnReal-Omni'),
+    ('lynnreal', 'LynnReal-Omni 1.0', OLD / 'LynnReal-Omni'),
     ('seedance', 'Seedance 2.5', NEW / 'Seedance2.5-new'),
     ('minimax', 'MiniMax-H3', OLD / 'MiniMax'),
     ('wan3', 'Wan 3.0', NEW / 'Wan3.0'),
@@ -67,7 +67,8 @@ def leaderboard():
     text = (ROOT / 'CVPR_27_WorldDraft/sec/3_method.tex').read_text()
     rows = []
     for mid, label, _ in MODELS:
-        needle = label.replace(' ', '~')
+        paper_label = 'LynnReal-Omni' if mid == 'lynnreal' else label
+        needle = paper_label.replace(' ', '~')
         line = next(line for line in text.splitlines() if needle + ' \\citep' in line and ' & ' in line)
         cols = line.split(' & ')
         values = [float(re.search(r'[+-]?\d+\.\d+', field).group()) for field in cols[2:]]
@@ -75,8 +76,14 @@ def leaderboard():
         rows.append(dict(id=mid, name=label, size=cols[1],
                          type='Commercial' if mid in ['wan3', 'seedance'] else 'Open-weight',
                          **dict(zip(METRICS, values))))
+    rows.append(dict(
+        id='lynnreal2', name='LynnReal-Omni 2.0 (Omni-Base)', size='32B', type='Open-weight',
+        preservation=52.75, realization=82.64, quality=61.90, persistence=78.44,
+        leakage=18.77, overall=66.81, author_reported_source='https://arxiv.org/html/2612.11071v1#S6.T4',
+    ))
+    rows.sort(key=lambda row: row['overall'], reverse=True)
     with (SITE / 'assets/table1.csv').open('w', newline='') as f:
-        writer = csv.DictWriter(f, fieldnames=['name', 'size', 'type'] + METRICS, extrasaction='ignore')
+        writer = csv.DictWriter(f, fieldnames=['name', 'size', 'type', *METRICS, 'author_reported_source'], extrasaction='ignore')
         writer.writeheader()
         writer.writerows(rows)
     return rows
