@@ -151,9 +151,14 @@ window.WORLD_DRAFT = {
       "realization": 82.64,
       "quality": 61.9,
       "persistence": 78.44,
+      "structure": 5.27,
+      "appearance": 0.51,
+      "binding": -0.52,
+      "adherence": 81.21,
+      "retention": 78.38,
+      "penalty": 3.54,
       "leakage": 18.77,
-      "overall": 66.81,
-      "author_reported_source": "https://arxiv.org/html/2612.11071v1#S6.T4"
+      "overall": 66.81
     },
     {
       "id": "lynnreal",
@@ -298,6 +303,18 @@ window.WORLD_DRAFT = {
       "penalty": 4.45,
       "leakage": 43.03,
       "overall": 61.1
+    },
+    {
+      "id": "pixrenderer",
+      "name": "PixRenderer",
+      "size": "5B",
+      "type": "Open-weight",
+      "preservation": 60.22,
+      "realization": 63.84,
+      "quality": 61.05,
+      "persistence": 54.5,
+      "overall": 60.38,
+      "author_reported_source": "https://arxiv.org/html/2612.41443#S5.SS2.tab1"
     },
     {
       "id": "vino",
