@@ -127,7 +127,7 @@
         if (frame.querySelector('.video-error')) return;
         const message = document.createElement('div');
         message.className = 'video-error';
-        message.innerHTML = `<p>Unable to load this clip.</p><a href="${video.dataset.src}" target="_blank" rel="noopener">Open video ↗</a>`;
+        message.innerHTML = `<p>Unable to load this clip.</p><a href="${video.dataset.src}" target="_blank" rel="noopener">Open video</a>`;
         frame.append(message);
         status('A video could not load. Its direct link is available on the card.');
       });
@@ -212,8 +212,11 @@
   };
   const descending = key => !['penalty','leakage','name'].includes(key);
   const metricLabel = key => key[0].toUpperCase() + key.slice(1);
+  const compactTable = matchMedia('(max-width: 860px)');
   function renderTable() {
-    const columns = ['name', ...(state.metrics === 'all' ? Object.values(groups).flat() : groups[state.metrics]), 'overall'];
+    const metrics = state.metrics === 'all' ? Object.values(groups).flat() : groups[state.metrics];
+    // Keep the score visible next to the model on phones, before horizontal scrolling.
+    const columns = compactTable.matches ? ['name', 'overall', ...metrics] : ['name', ...metrics, 'overall'];
     const sorted = [...data.leaderboard].sort((a,b) => {
       const left = a[state.sort], right = b[state.sort];
       if (left == null || right == null) {
@@ -230,7 +233,7 @@
       best[k] = [...new Set(scores)].sort((a,b) => descending(k) ? b-a : a-b).slice(0,2);
     });
     $('#results-table thead').innerHTML = '<tr>' + columns.map(k => `<th scope="col" aria-sort="${state.sort === k ? (state.ascending ? 'ascending' : 'descending') : 'none'}"><button type="button" data-sort="${k}">${k === 'name' ? 'Model' : metricLabel(k) + ' ' + (descending(k) ? '↑' : '↓')}${state.sort === k ? `<span class="sort-mark">${state.ascending ? '▲' : '▼'}</span>` : ''}</button></th>`).join('') + '</tr>';
-    $('#results-table tbody').innerHTML = sorted.map(m => '<tr>' + columns.map(k => {
+    $('#results-table tbody').innerHTML = sorted.map(m => `<tr id="result-${esc(m.id)}">` + columns.map(k => {
       if (k === 'name') {
         const source = m.author_reported_source ? ` · <a href="${esc(m.author_reported_source)}">Author-reported</a>` : '';
         const details = m.size === '-' ? esc(m.type) : `${esc(m.size)} · ${esc(m.type)}`;
@@ -259,6 +262,7 @@
   $('#timeline').addEventListener('input', e => {updateClock(e.target.value);videos.forEach(v => seek(v,seekTime));});
   document.addEventListener('visibilitychange', () => {if(document.hidden)pauseAll();});
   window.addEventListener('pagehide', pauseAll);
+  compactTable.addEventListener('change', renderTable);
   $('#metric-tabs').addEventListener('click', e => {const b=e.target.closest('[data-metrics]');if(b){state.metrics=b.dataset.metrics;state.sort='overall';state.ascending=false;renderTable();}});
   $('#results-table thead').addEventListener('click', e => {const b=e.target.closest('[data-sort]');if(b){const k=b.dataset.sort;state.ascending=state.sort===k?!state.ascending:!descending(k);state.sort=k;renderTable();}});
   $('#copy-citation').addEventListener('click', async () => {
@@ -273,6 +277,17 @@
       $('#copy-citation').textContent='Selected — copy';
     }
   });
+  // Keep the download in sync with the live rows even between static CSV exports.
+  const fields = ['name', 'size', 'type', ...Object.values(groups).flat(), 'overall', 'author_reported_source'];
+  const csvField = value => {
+    const text = String(value ?? '');
+    return /[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+  };
+  const csvRows = data.leaderboard.map(row => fields.map(key => csvField(row[key])).join(','));
+  const csv = [fields.join(','), ...csvRows, ''].join('\n');
+  const download = $('#leaderboard a[download]');
+  download.download = 'table1.csv';
+  download.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
   $('#leaderboard-count').textContent = `${data.leaderboard.length} model entries`;
   renderGallery();
   renderTable();

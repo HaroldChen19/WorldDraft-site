@@ -158,6 +158,7 @@ window.WORLD_DRAFT = {
       "retention": 78.38,
       "penalty": 3.54,
       "leakage": 18.77,
+      "rendering": 66.02,
       "overall": 66.81
     },
     {
@@ -176,6 +177,7 @@ window.WORLD_DRAFT = {
       "retention": 68.05,
       "penalty": 2.26,
       "leakage": 30.54,
+      "rendering": 66.1,
       "overall": 64.89
     },
     {
@@ -194,6 +196,7 @@ window.WORLD_DRAFT = {
       "retention": 69.53,
       "penalty": 1.97,
       "leakage": 41.57,
+      "rendering": 65.26,
       "overall": 64.73
     },
     {
@@ -212,6 +215,7 @@ window.WORLD_DRAFT = {
       "retention": 70.8,
       "penalty": 0.74,
       "leakage": 28.64,
+      "rendering": 62.09,
       "overall": 63.63
     },
     {
@@ -230,6 +234,7 @@ window.WORLD_DRAFT = {
       "retention": 74.18,
       "penalty": 0.53,
       "leakage": 27.39,
+      "rendering": 61.06,
       "overall": 63.36
     },
     {
@@ -248,6 +253,7 @@ window.WORLD_DRAFT = {
       "retention": 62.53,
       "penalty": 2.93,
       "leakage": 43.16,
+      "rendering": 64.86,
       "overall": 62.97
     },
     {
@@ -266,6 +272,7 @@ window.WORLD_DRAFT = {
       "retention": 60.17,
       "penalty": 4.27,
       "leakage": 40.37,
+      "rendering": 63.83,
       "overall": 62.59
     },
     {
@@ -284,6 +291,7 @@ window.WORLD_DRAFT = {
       "retention": 59.18,
       "penalty": 3.14,
       "leakage": 33.6,
+      "rendering": 63.1,
       "overall": 62.43
     },
     {
@@ -368,6 +376,7 @@ window.WORLD_DRAFT = {
       "retention": 47.68,
       "penalty": 10.63,
       "leakage": 50.97,
+      "rendering": 61.18,
       "overall": 57.62
     },
     {

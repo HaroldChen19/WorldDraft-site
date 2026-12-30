@@ -10,7 +10,6 @@ import hashlib
 import json
 import re
 import subprocess
-from PIL import Image
 
 SITE = Path(__file__).resolve().parents[1]
 ROOT = SITE.parent
@@ -45,6 +44,8 @@ def command(args):
 
 
 def figures():
+    from PIL import Image
+
     temp = SITE / '.build'
     temp.mkdir(exist_ok=True)
     for stem, name in [('Figure_overall', 'performance'), ('Figure_teaser', 'worlds'), ('Figure_pipeline', 'workflow')]:
@@ -63,7 +64,7 @@ def figures():
         prefix.with_suffix('.png').unlink()
 
 
-def leaderboard():
+def paper_rows():
     text = (ROOT / 'CVPR_27_WorldDraft/sec/3_method.tex').read_text()
     rows = []
     for mid, label, _ in MODELS:
@@ -76,14 +77,20 @@ def leaderboard():
         rows.append(dict(id=mid, name=label, size=cols[1],
                          type='Commercial' if mid in ['wan3', 'seedance'] else 'Open-weight',
                          **dict(zip(METRICS, values))))
-    rows.append(dict(
-        id='lynnreal2', name='LynnReal-Omni 2.0 (Omni-Base)', size='32B', type='Open-weight',
-        preservation=52.75, realization=82.64, quality=61.90, persistence=78.44,
-        leakage=18.77, overall=66.81, author_reported_source='https://arxiv.org/html/2612.11071v1#S6.T4',
-    ))
-    rows.sort(key=lambda row: row['overall'], reverse=True)
+    return sorted(rows, key=lambda row: row['overall'], reverse=True)
+
+
+def leaderboard():
+    # A media rebuild must preserve submissions and scores added after the paper.
+    data_file = SITE / 'data.js'
+    if data_file.exists():
+        payload = data_file.read_text().removeprefix('window.WORLD_DRAFT = ').strip().removesuffix(';')
+        rows = json.loads(payload)['leaderboard']
+    else:
+        rows = paper_rows()
     with (SITE / 'assets/table1.csv').open('w', newline='') as f:
-        writer = csv.DictWriter(f, fieldnames=['name', 'size', 'type', *METRICS, 'author_reported_source'], extrasaction='ignore')
+        writer = csv.DictWriter(f, fieldnames=['name', 'size', 'type', *METRICS, 'author_reported_source'],
+                                extrasaction='ignore', lineterminator='\n')
         writer.writeheader()
         writer.writerows(rows)
     return rows
@@ -114,7 +121,11 @@ def encode(job):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--workers', type=int, default=4)
+    parser.add_argument('--csv-only', action='store_true', help='Export the current leaderboard without rebuilding media')
     args = parser.parse_args()
+    if args.csv_only:
+        leaderboard()
+        return
     for folder in ['assets/figures', 'assets/videos', 'assets/posters']:
         (SITE / folder).mkdir(parents=True, exist_ok=True)
     selection = json.loads((ROOT / 'output/appendix_d/selection_manifest.json').read_text())
