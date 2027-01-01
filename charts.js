@@ -6,6 +6,7 @@
   if (!figure || !rows?.length) return;
 
   const styles = {
+    'gwm-elysium-v1': ['gwm-elysium-v1', '#91a2c1'],
     lynnreal2: ['lynnreal', '#567dc8'],
     lynnreal: ['lynnreal', '#82a6d7'],
     seedance: ['bytedance', '#9981c8'],
